@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE dictionary SYSTEM "file://localhost/System/Library/DTDs/sdef.dtd">
+<dictionary title="Harbour">
+  <suite name="Harbour Suite" code="Harb" description="A made-up drawing app">
+    <enumeration name="shape kind" code="ShKd"><enumerator name="rectangle" code="KdRe"/><enumerator name="ellipse" code="KdEl"/><enumerator name="label" code="KdLa"/></enumeration>
+    <command name="wipe" code="HarbWipe" description="Deletes everything"><cocoa class="HBWipe"/></command>
+    <class name="application" code="capp" description="The app"><cocoa class="NSApplication"/>
+      <property name="name" code="pnam" type="text" access="r"/>
+      <property name="current tool" code="cuTl" type="text" access="r"><cocoa key="currentTool"/></property>
+      <property name="selection" code="sele" type="shape" access="r"><cocoa key="selectedShape"/></property>
+      <element type="canvas"><cocoa key="canvases"/></element>
+    </class>
+    <class name="canvas" code="cnvs" plural="canvases"><cocoa class="HBCanvas"/>
+      <property name="name" code="pnam" type="text"/>
+      <element type="shape"><cocoa key="shapes"/></element>
+    </class>
+    <class name="shape" code="shap" plural="shapes"><cocoa class="HBShape"/>
+      <property name="id" code="ID  " type="text" access="r"><cocoa key="uid"/></property>
+      <property name="name" code="pnam" type="text"/>
+      <property name="kind" code="ShKi" type="shape kind"/>
+      <property name="x" code="posX" type="real"/><property name="y" code="posY" type="real"/>
+      <property name="width" code="widT" type="real"/><property name="height" code="heiT" type="real"/>
+      <property name="fill" code="filC" type="text"/><property name="hidden" code="hidn" type="boolean"/>
+      <property name="caption" code="capt" type="text"/>
+    </class>
+  </suite>
+</dictionary>

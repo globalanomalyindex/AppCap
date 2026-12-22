@@ -1,0 +1,9 @@
+import { launch, page, sleep } from "./chrome.mjs"; import { find, show, done, tree, print } from "./lib.mjs";
+const which = process.argv[2]; const c = await launch(); const stop = setTimeout(async () => { console.log(which, "stopped after 45 s"); await c.close(); process.exit(1); }, 45000);
+try { if (which === "excalidraw") { const p = await page(c.port, "https://excalidraw.com/"); await sleep(2500);
+    await p.key("r"); await p.drag(500, 250, 760, 360); await sleep(150); await p.key("o"); await p.drag(900, 260, 1060, 380); await sleep(150); await p.key("d"); await p.drag(520, 480, 660, 600); await sleep(150); await p.key("t"); await p.click(900, 560); await sleep(200); await p.type("Checkout button"); await p.key("Escape", "Escape"); await sleep(300); await p.key("v"); await p.drag(630, 250, 670, 280); await sleep(400);
+    const r = await find(p); await p.shot("excal.png"); console.log("EXCALIDRAW: drew a rectangle, an ellipse, a diamond and the text Checkout button, then moved the rectangle by 40, 30 (so it is now at 540, 280)"); show(r); const t = await tree(p, r, r.top[0]); console.log(`  tree: ${t.count} records in ${t.ms} ms, climbed ${t.climbed}`); print(t.nodes); await done(p); }
+  else { const p = await page(c.port, "https://threejs.org/editor/"); await sleep(3000);
+    await p.run(`(async()=>{for(const t of ['Box','Sphere','Torus','Directional','Perspective']){[...document.querySelectorAll('.option')].find(e=>e.textContent.trim()===t)?.click();await new Promise(r=>setTimeout(r,120))}})()`); await sleep(400);
+    const r = await find(p); await p.shot("three.png"); console.log("THREE.JS EDITOR: added a box, a sphere, a torus, a light and a camera through its menu"); show(r); const t = await tree(p, r, r.top[0]); console.log(`  tree: ${t.count} records in ${t.ms} ms, climbed ${t.climbed}`); print(t.nodes); await done(p); }
+} finally { clearTimeout(stop); await c.close(); }

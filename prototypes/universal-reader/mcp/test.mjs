@@ -1,0 +1,3 @@
+import { spawn } from "node:child_process"; import { read } from "./read-mcp.mjs"; import { print } from "../web/lib.mjs";
+for (const era of ["modern", "legacy"]) { const a = spawn(process.execPath, ["fake-app.mjs", era]); const port = await new Promise(r => a.stdout.once("data", d => r(+d))); try { const r = await read(a.pid); console.log(`== ${r.kind}, ${r.ms} ms; not called: ${r.skipped.join(", ")}`); print(r.nodes, 10); console.log("  the app says it was asked:", JSON.stringify(await (await fetch(`http://127.0.0.1:${port}/log`)).json())); } finally { a.kill(); } }
+const other = spawn(process.execPath, ["-e", "setTimeout(()=>{},9000)"]); const r = await read(other.pid); console.log("==", r.kind, r.ms, "ms"); other.kill();
