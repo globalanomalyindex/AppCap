@@ -7,7 +7,7 @@ The tests ran on macOS 26.4, nearly all in Chrome 159, in empty profiles with ma
 ## Short answer
 
 - **It works.** The extension keeps a connection to AppCap open and waits. When a capture is taken, AppCap asks, and the page's data comes back.
-- **It read the right page or nothing** in all 28 checks, with several windows, tabs, profiles and browsers.
+- **It read the right page or nothing** in all 29 checks, with several windows, tabs, profiles and browsers.
 - **AppCap has to take the screenshot first.** Chrome shows a warning bar about 0.03 s after AppCap asks, and the bar stays for 5 seconds.
 - **It took 0.1 to 0.7 s in most tests** and about 3 s in the two heaviest web apps. The page never stood still for longer than 0.34 s at a time.
 - **It cannot ask for less permission.** Chrome shows its strongest warning at installation.
@@ -45,7 +45,7 @@ The extension answers only if its last used window has the focus **at that momen
 
 - **Tested with real windows:** two windows, one exactly on top of the other, a small pop-up window, tab changes in front and behind, and two profiles.
 - **Two browsers at once:** both claimed to have the focus, and the process decided correctly.
-- **Private windows:** nothing was read. Chrome keeps extensions out of them unless the user allows it. A setting in the extension, [`"incognito": "not_allowed"`](https://developer.chrome.com/docs/extensions/reference/manifest/incognito), rules it out completely. The prototype does not use it yet.
+- **Private windows:** nothing was read until the user allowed the extension there, with Chrome's own switch. After that they were read like any other. AppCap captures private windows like any other ([decided earlier](https://github.com/globalanomalyindex/AppCap/issues/8)), so this switch only decides whether the app's own data comes along.
 - **Pages no extension may read:** Chrome's own pages, the Chrome Web Store and "view source" are refused within about 30 ms. A PDF gives no data.
 
 ## What the user sees
@@ -63,6 +63,12 @@ Chrome shows a bar that says `"<extension name>" started debugging this browser`
 - **The page notices.** Its own code for a changed window size ran 6 to 8 times as the bar came in, and again as it left. Nothing else in the page ran because of the read: a test page that counts every side effect stayed at zero.
 - **A second capture within about 5 s shows the bar in its screenshot.** With two captures 2 s apart, the bar stayed until 5.3 s after the second.
 - **It cannot be shortened.** The 5 seconds are fixed in [Chromium's source](https://github.com/chromium/chromium/blob/main/chrome/browser/extensions/api/debugger/extension_dev_tools_infobar_delegate.cc). There is no bar only if a company policy installed the extension, or if the browser was started with a special switch ([source](https://chromium.googlesource.com/chromium/src/+/main/chrome/browser/extensions/api/debugger/debugger_api.cc)).
+
+## Passwords
+
+A page can keep what is typed into a password field in its own data, as ordinary text. On a made-up sign-in page that does this, **the typed password was in the result**. On one that does not, it was not.
+
+AppCap leaves password fields out of the window text ([ADR 0002](https://github.com/globalanomalyindex/AppCap/blob/main/docs/adr/0002-hold-back-only-what-is-declared.md)), so this would be a gap. The page does declare which of its fields are password fields. The extension could look up their values and leave them out wherever they occur in the data. That is not tested.
 
 ## Speed
 
@@ -131,7 +137,7 @@ The extension worked in Chromium 134, Chrome for Testing 148 and 159, and Chrome
 1. Take the screenshot, and only then ask the extension.
 2. Use AppCap's own program as the relay, and check the other side on every connection.
 3. Build in short steps with a time limit, and say in the capture what is incomplete.
-4. Set the extension to never run in private windows.
+4. Leave out the values of password fields wherever they occur in the data.
 5. On macOS, expect trouble when AppCap is installed on an external drive. In the first test run the program was on one, macOS showed a prompt, and the relay did not start. From the internal disk no prompt appeared. The prompt's text was not seen, so the cause is a guess.
 
 ## Not tested
