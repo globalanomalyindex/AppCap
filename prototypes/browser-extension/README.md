@@ -9,6 +9,7 @@ macOS, with Node 22 or later, Xcode's command line tools and Google Chrome.
 ```sh
 ./run.sh             # every check that needs no website and opens no window
 ./run.sh visible     # real windows on your screen for half a minute
+./run.sh passwords   # tries to get a typed password into the data
 ./run.sh apps        # four public web apps
 ./run.sh idle        # leaves the connection alone for six minutes
 ```
@@ -20,8 +21,8 @@ Every browser starts with its own empty profile, which is deleted afterwards. Yo
 | File | What it does |
 | --- | --- |
 | `extension/worker.js` | The extension: waits for AppCap, picks the page in front, reads it, answers, lets go |
-| `extension/steps.js` | Builds the outline in short steps, so that the page never stands still for long |
+| `extension/steps.js` | Builds the outline in short steps, so that the page never stands still for long. Leaves out what is in the page's password fields |
 | `appcap.swift` | Stands in for AppCap. One program with two jobs: the relay that the browser starts, and AppCap taking a capture |
 | `build.mjs` | Puts both together. The page reader comes unchanged from `../universal-reader/web` |
 | `browser.mjs` | Starts test browsers and serves made-up documents |
-| `test.mjs`, `same.mjs` | The checks |
+| `test.mjs`, `same.mjs`, `passwords.mjs` | The checks |

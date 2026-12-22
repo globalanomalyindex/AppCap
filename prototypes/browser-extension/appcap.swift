@@ -50,7 +50,7 @@ func relay() -> Never {
 
 func capture(_ o: [String: String]) {
   let pid = pid_t(o["pid"] ?? "0") ?? 0, limit = Double(o["limit"] ?? "30000")!, names = ((try? FileManager.default.contentsOfDirectory(atPath: folder)) ?? []).filter { $0.hasPrefix("\(pid)-") && $0.hasSuffix(".sock") }.sorted()
-  var q: [String: Any] = ["type": "capture"]; for k in ["title", "bounds", "max", "echo", "total", "slice", "plain", "repeat"] { if let v = o[k] { q[k] = v } }
+  var q: [String: Any] = ["type": "capture"]; for k in ["title", "bounds", "max", "echo", "total", "slice", "plain", "repeat", "spy"] { if let v = o[k] { q[k] = v } }
   var answers: [[String: Any]] = [], bytes = 0, saved: [Data] = []
   for name in names { let path = "\(folder)/\(name)", s = socket(AF_UNIX, SOCK_STREAM, 0); var a = address(path); defer { close(s) }
     guard withUnsafePointer(to: &a, { $0.withMemoryRebound(to: sockaddr.self, capacity: 1) { connect(s, $0, socklen_t(MemoryLayout<sockaddr_un>.size)) } }) == 0 else { unlink(path); answers.append(["relay": name, "no": "left over from a browser that is gone"]); continue }
