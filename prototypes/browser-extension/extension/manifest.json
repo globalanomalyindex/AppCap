@@ -1,0 +1,10 @@
+{
+  "manifest_version": 3,
+  "name": "AppCap reader (PROTOTYPE)",
+  "version": "0.0.1",
+  "description": "Throwaway. Reads the data behind the page in front when AppCap takes a capture.",
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAl1Nk0dE9hAvAIPSxM89VmxDSqTSWclbUhNlSnUnIpc67R1DIQpLmWmKYCkgK/xnlC0BFVhwny4T649ASTaAHkgIlvMWuLLbIyb5pTz9B9uqVOEUaZa8W07fRQCkrIGe1AkpvcoG/OIPH9L2xdpbgzV6e3LbWj7aceGQ5h9msSFLUMXstKAbSVxn9vWxiFKvSNluEqViUGYzZ4+o+f9pEwtimNpWcYcRjB+UniG0TCZmqlzxTKcJBLfPbwI+eeUCAtUjv4vh9+0bAsdwdAHK3JSRy5AYbRK7loSyc+KG+j9l9np2U2sQLAzd00Z2MYWZtg3s1VvWc2XOFpI6eNZ8MbwIDAQAB",
+  "minimum_chrome_version": "118",
+  "permissions": ["debugger", "nativeMessaging"],
+  "background": { "service_worker": "worker.js", "type": "module" }
+}
