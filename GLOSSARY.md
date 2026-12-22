@@ -15,7 +15,7 @@ The window a capture is taken of: the one that has focus at the moment of the tr
 _Avoid_: Foreground window, frontmost window, active window
 
 **Screenshot**:
-The image of the target window as it appears on screen.
+The image of the target window's own contents, with nothing that other windows draw over it.
 _Avoid_: Image, picture, visual
 
 **Window text**:
@@ -29,6 +29,24 @@ _Avoid_: Hidden text, overflow text
 **App context**:
 Where a capture came from: the app name, the window title, and the document path or URL when the app exposes one.
 _Avoid_: Metadata, source info
+
+### What is held back
+
+**Secure field**:
+A field in the target window whose app marks its contents as secret, such as a password box.
+_Avoid_: Password field, protected field, sensitive field
+
+**Excluded app**:
+An app that AppCap refuses to take any capture of.
+_Avoid_: Blocked app, ignored app, blacklisted app
+
+**Capture-protected window**:
+A window whose app has asked the operating system to keep it out of screen captures.
+_Avoid_: Protected window, secure window, blocked window
+
+**Refusal**:
+AppCap taking nothing from a target window and telling the user why.
+_Avoid_: Block, skip, failure
 
 ### Where it goes
 
