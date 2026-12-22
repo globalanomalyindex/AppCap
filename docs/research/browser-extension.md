@@ -9,7 +9,8 @@ The tests ran on macOS 26.4, nearly all in Chrome 159, in empty profiles with ma
 - **It works.** The extension keeps a connection to AppCap open and waits. When a capture is taken, AppCap asks, and the page's data comes back.
 - **It read the right page or nothing** in all 29 checks, with several windows, tabs, profiles and browsers.
 - **AppCap has to take the screenshot first.** Chrome shows a warning bar about 0.03 s after AppCap asks, and the bar stays for 5 seconds.
-- **It took 0.1 to 0.7 s in most tests** and about 3 s in the two heaviest web apps. The page never stood still for longer than 0.34 s at a time.
+- **It took 0.1 to 0.7 s in most tests** and about 3 s in the two heaviest web apps. The page never stood still for longer than 0.34 s at a time. Very long pages are slower: one with 40,000 table rows took 8 s.
+- **Typed passwords stay out** of the app's own data. None got through in 55 checks. Passwords that are not in a password box at that moment can still be in it.
 - **It cannot ask for less permission.** Chrome shows its strongest warning at installation.
 - **It is for Chromium browsers only.** Firefox and Safari do not offer what it needs.
 
@@ -64,11 +65,48 @@ Chrome shows a bar that says `"<extension name>" started debugging this browser`
 - **A second capture within about 5 s shows the bar in its screenshot.** With two captures 2 s apart, the bar stayed until 5.3 s after the second.
 - **It cannot be shortened.** The 5 seconds are fixed in [Chromium's source](https://github.com/chromium/chromium/blob/main/chrome/browser/extensions/api/debugger/extension_dev_tools_infobar_delegate.cc). There is no bar only if a company policy installed the extension, or if the browser was started with a special switch ([source](https://chromium.googlesource.com/chromium/src/+/main/chrome/browser/extensions/api/debugger/debugger_api.cc)).
 
-## Passwords
+## Secure fields
 
-A page can keep what is typed into a password field in its own data, as ordinary text. On a made-up sign-in page that does this, **the typed password was in the result**. On one that does not, it was not.
+A page can keep what is typed into a password box in its own data, as ordinary text. On a made-up sign-in page that does this, the typed password was in the result. The maintainer decided on 2026-12-22 that it has to stay out, and the prototype now does that.
 
-AppCap leaves password fields out of the window text ([ADR 0002](https://github.com/globalanomalyindex/AppCap/blob/main/docs/adr/0002-hold-back-only-what-is-declared.md)), so this would be a gap. The page does declare which of its fields are password fields. The extension could look up their values and leave them out wherever they occur in the data. That is not tested.
+**The rule:** whatever is in a secure field when the capture is taken is left out of the app's own data, wherever it occurs there. `(secure field, value not captured)` stands in its place, as in window text. A secure field is what the page itself declares as one, an input of type `password`. Nothing is guessed ([ADR 0002](https://github.com/globalanomalyindex/AppCap/blob/main/docs/adr/0002-hold-back-only-what-is-declared.md)).
+
+### How it works
+
+1. **Before anything else, the browser lists the page's password boxes.** The browser itself does the search, not the page. It also finds boxes that are hidden, sealed inside a component or in a frame of the same website. Their values are read under the same guard against side effects as everything else.
+2. **Inside the page, their values are compared with everything that is about to leave it:** values, field names, keys and type names. A value is found on its own, inside a longer text, inside JSON, in a link, in a form body and in base64. It is also found when up to three letters are missing at its end, as in a copy that was saved while somebody was typing.
+3. **At the end, the boxes are checked again.** If one has changed in the meantime, the app's own data is left out of this capture, with the reason.
+
+The app's own data is also left out if a filled-in box is in a frame, or if the page interferes with a box. The rest of the capture does not depend on it.
+
+**Who sees the value:** AppCap never gets it. The comparison runs in the page and does not hand it to the extension either. There is one exception: if an app uses the password as the name of a type or of a field, the extension's search comes across it. AppCap does not get it then either.
+
+### What was tried
+
+Where it made sense, a case was run twice, first without the protection, to prove that the password could be read.
+
+| Tried | Checks | Result |
+| --- | --- | --- |
+| 26 ways to hold the password, such as in JSON, links and base64, as a name or key, as a list of letters, and around the point where long texts are cut off | 28 | None got through |
+| Different boxes and values: hidden, in a closed dialog, sealed, in a frame, made by a script, PINs, two letters, words from the replacement text itself | 11 | None got through |
+| Changes during the read: typing, emptying, removing, "show password", a new box | 7 | None got through. After typing, emptying or a new filled-in box, the app's data was left out |
+| Forms built with React and Vue, typed letter by letter | 2 | None got through |
+| Excalidraw with the password in a text box, and a filled-in box in geojson.io, Scratch and Online Gantt | 4 | None got through. Excalidraw's other texts were all there |
+| Everything else in the data | 3 | 3,000 records without the password stayed identical |
+
+### What still gets through
+
+- **"Show password" is on.** The box is then an ordinary text field ([ADR 0002](https://github.com/globalanomalyindex/AppCap/blob/main/docs/adr/0002-hold-back-only-what-is-declared.md)).
+- **The box is gone or empty, but the app still has the password.** This happened on a made-up page that keeps its form fields as a list. It did not happen in three more typical two-step sign-ups, built with React and Vue, because the reader takes lists of records and not the rest of an app's state.
+- **The password was never in a box.** On a made-up page of saved logins that shows only dots, the real password was in the data.
+- **The app keeps it in another form,** such as a hash, in other capitals, or as one record for each letter. Facts about it, such as its length, are not removed either.
+- **Very short pieces:** one or two letters, or a value of up to three characters inside a longer text.
+
+If the password is an ordinary word that also occurs elsewhere in the data, it is replaced there too, and the gap can give it away.
+
+### What it costs
+
+Checking the boxes twice took 6 to 36 ms. With a filled-in box, a capture took 50 to 70 ms longer on made-up pages and no measurably different time in geojson.io, Scratch and Online Gantt. A page that shows the word `"password"` 3,000 times took about 1 s longer.
 
 ## Speed
 
@@ -91,12 +129,13 @@ Public web apps, one run each on the final code:
 | --- | --- | --- | --- |
 | Excalidraw, empty | 0.3 s | 0.07 s | Nothing to check |
 | Online Gantt, empty | 0.7 s | 0.13 s | Nothing to check |
-| geojson.io, a point and an area | 3.0 s | 0.26 s | Yes, see below |
+| geojson.io, a point and an area | 3.0 s | 0.26 s | Positions and shapes, see below. Never the names |
 | Scratch, its starting project | 2.7 s | 0.34 s | Yes, all four names |
 
 - **Before the short steps** the page stood still for up to 5.1 s in geojson.io and 9.2 s in Scratch.
 - **The time limit leaves things out.** In the two big apps the reader could not finish its largest lists. Without the limit it took 10 to 13 s, at up to 800 records for each of the five places the reader picks.
 - **geojson.io depends on how the tab was loaded.** If the tab was in front while it loaded, the shapes were there. If it loaded in the background, they were missing, with the earlier reader too. The list that holds them was then not among those five places. The reason is not known.
+- **Very long pages are slow, even with little data.** A page with 40,000 table rows took 8.3 s and stood still for up to 1.7 s. Nearly all of that is the browser's list of the words on the page, which the reader needs to recognise the right data. On its own, that list took 0.1 s for 1,000 rows, 1.2 s for 10,000 and 12.7 s for 40,000. AppCap reads the window text anyway, so it could send those words along instead. That is not tested.
 - **The connection itself is fast:** 10 MB took 14 ms.
 
 ### Why big apps are slow
@@ -137,8 +176,9 @@ The extension worked in Chromium 134, Chrome for Testing 148 and 159, and Chrome
 1. Take the screenshot, and only then ask the extension.
 2. Use AppCap's own program as the relay, and check the other side on every connection.
 3. Build in short steps with a time limit, and say in the capture what is incomplete.
-4. Leave out the values of password fields wherever they occur in the data.
-5. On macOS, expect trouble when AppCap is installed on an external drive. In the first test run the program was on one, macOS showed a prompt, and the relay did not start. From the internal disk no prompt appeared. The prompt's text was not seen, so the cause is a guess.
+4. Leave out the values of secure fields as described above: look before the search, compare inside the page, and look again at the end.
+5. Send the words of the window text along with the request, so that the browser does not have to list them.
+6. On macOS, expect trouble when AppCap is installed on an external drive. In the first test run the program was on one, macOS showed a prompt, and the relay did not start. From the internal disk no prompt appeared. The prompt's text was not seen, so the cause is a guess.
 
 ## Not tested
 
@@ -146,3 +186,14 @@ The extension worked in Chromium 134, Chrome for Testing 148 and 159, and Chrome
 - An extension installed from a store, and a profile that people really use, with other extensions in it.
 - Full-screen windows, several displays, and two pages side by side in one window.
 - Large documents in real web apps. The two big apps held very small ones.
+- Password boxes in frames from another website, and passwords filled in by the browser or a password manager.
+
+One check failed once and never again. In one of 16 runs, the first capture in a newly started browser did not return the expected page. The run did not record what came back instead. Afterwards, 24 first captures and 288 captures right after a change of tab all returned the right page.
+
+## Corrections
+
+The first version of this page, from earlier on the same day, was wrong or silent on three points:
+
+- **Vue:** the prototype returned nothing at all for a small form built with Vue. The browser refused to read one record, and the step that should have skipped it was refused as well. This is fixed.
+- **Very long pages:** they had not been tested. See [Speed](#speed).
+- **geojson.io:** the table said that the expected data was there. The names of the places never were.
