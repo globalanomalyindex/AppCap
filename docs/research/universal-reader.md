@@ -11,7 +11,7 @@ The earlier research ended with "app by app": each app has to be asked in a way 
 - **Yes, for apps that describe their own data in a form a program can read.** Many do. The reader is then written once per *kind of description*, not once per app.
 - **It worked on web apps it had never seen.** In a single scored run on eight of them it found the right records in seven, and complete in six.
 - **A coding agent could use the result.** Claude Code, given only this data and no picture, answered 13 of 13 questions correctly. For two of them the right answer was that the data did not say.
-- **Reading changed nothing** on a test page that counts every side effect.
+- **Reading ran none of the page's own code** on a test page that counts every side effect. Corrected later: through an extension, Chrome's warning bar makes the page shorter, and the page does notice that ([test](https://github.com/globalanomalyindex/AppCap/blob/research/browser-extension/docs/research/browser-extension.md#what-the-user-sees)).
 - **It does not reach every app.** Apps compiled to WebAssembly and apps with no description at all stay out of reach. On the Mac used for testing, 10 of the 22 apps its owner had installed had no description in their app bundle.
 - **Figma still needs one of the ways in already known.** Reading its page memory is not expected to work.
 - **The hard part is getting into a normal browser.** That takes a browser extension, and Chrome shows a warning bar while it reads.
@@ -56,7 +56,8 @@ The finder was built on two web apps and corrected on eight more. It was then fr
 | BeepBox, music | Three notes | **Missed.** It returned the instrument lists | – | 0.1 s |
 
 - **An earlier frozen version did much worse.** Run once on eight other apps, it got one right. Three made it crash, and one could not be judged because its set-up failed. Those eight then became the apps it was corrected on. With the final version, eight of the ten apps used for building and correcting give the right records.
-- **Building the full tree can be slow.** It took under 0.5 s for six of the eight apps, 6 s for geojson.io and 21 s for Scratch. A real version needs a time limit.
+- **Building the full tree can be slow.** It took under 0.5 s for six of the eight apps, 6 s for geojson.io and 21 s for Scratch. A real version needs a time limit. A later version works in short steps ([test](https://github.com/globalanomalyindex/AppCap/blob/research/browser-extension/docs/research/browser-extension.md#speed)).
+- **geojson.io is less certain than the table says.** A later test missed its shapes when the tab had loaded in the background ([test](https://github.com/globalanomalyindex/AppCap/blob/research/browser-extension/docs/research/browser-extension.md#speed)).
 - The apps were picked by hand to differ from each other, and each held a very small document. Four browsers ran at once.
 
 **Known gaps in the finder:**
