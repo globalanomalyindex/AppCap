@@ -1,10 +1,11 @@
 # How coding agents accept an image and text from outside
 
 Research for [issue #2](https://github.com/globalanomalyindex/AppCap/issues/2).
-Researched on 2026-12-21 against each agent's own documentation, source code and
-changelog. Every factual statement links to the source it came from. Links into
-source code are pinned to the commit that was read, so they keep pointing at the
-same lines.
+Researched on 2026-12-21, and the claims that delivery depends on most were
+checked against their sources again on 2026-12-22. The sources are each agent's
+own documentation, source code and changelog. Every factual statement links to
+the source it came from. Links into source code are pinned to the commit that
+was read, so they keep pointing at the same lines.
 
 ## The question
 
@@ -20,26 +21,33 @@ image and text together.
 
 ## The answer in brief
 
-1. **No agent documents one entry point that does the whole job.** Nowhere is
-   there a flag, link, socket or interface through which another program can
-   place an image and text into the input of a session that is already open
-   and leave both unsent.
+1. **No agent documents one entry point that does the whole job.** No flag,
+   link, socket or interface was found through which another program can place
+   an image and text into the input of a session that is already open and leave
+   both unsent.
 2. **Ordinary text pasted from the clipboard into the focused input is the only
-   path that every agent accepts.** It carries text only.
-3. **An image on the clipboard, followed by the agent's own paste key, works in
-   every agent except aider.** The key is not the same everywhere. Terminal
-   agents read the clipboard themselves when they see `Ctrl+V` (or `Alt+V`),
-   even on macOS. Desktop agents use the operating system's paste shortcut,
-   `Cmd+V` on macOS and `Ctrl+V` elsewhere.
+   path that reaches every agent.** It carries text only. For the ChatGPT
+   desktop app the evidence is indirect (a release note about long pastes that
+   does not name the desktop app).
+3. **An image on the clipboard, followed by the agent's own paste key, is the
+   way to show an image in the input, but it is not universal.** It is
+   established for eight agents, only partly established for three (Devin
+   Desktop, the Claude desktop app and the ChatGPT desktop app) and aider has
+   no paste key. The key is not the same everywhere. Terminal agents read the
+   clipboard themselves when they see `Ctrl+V` (or `Alt+V`), even on macOS.
+   Desktop agents use the paste shortcut.
 4. **One paste cannot be relied on to carry both the image and the text.**
-   Codex CLI, opencode and Cline take the image and ignore the text. Gemini CLI
-   takes both. The others do not say.
-5. **Four of the five terminal agents turn a pasted file path into an
-   attachment**, as long as the path is the whole paste: Claude Code, Codex
-   CLI, Gemini CLI and opencode. No desktop agent documents this.
+   Codex CLI, opencode, aider and Cline take the image and ignore the text
+   (Cline does the reverse when the text is a single URL). Gemini CLI's paste
+   key takes both. For the others it is not documented.
+5. **Four of the five terminal agents act on a pasted image file path**: Claude
+   Code, Codex CLI and opencode attach the file, and Gemini CLI turns it into
+   an `@` mention. For Codex CLI, opencode and Gemini CLI the source shows that
+   the path has to be the whole paste. No desktop agent documents this.
 6. **Links that pre-fill a prompt without sending it exist for six of the
-   products**, but every one of them carries text only, and all but one open a
-   new session instead of the session the user was last in.
+   products**, but every one of them carries text only. Only the Claude Code
+   VS Code link is documented to reach an earlier session. The others open a
+   new one, except that Cursor's documentation does not say which.
 7. **aider is the outlier.** It accepts an image only through a command that
    has to be typed and entered.
 
@@ -109,24 +117,24 @@ mean the behaviour is absent. Sources for every cell are in the section
 
 | Agent | Image from the clipboard, and the key | Pasted text, and whether one paste can carry both | Image or text file given as a path or mention |
 | --- | --- | --- | --- |
-| **Claude Code** (terminal) | Yes. `Ctrl+V`. `Cmd+V` in iTerm2. `Alt+V` on Windows and WSL. | Yes, through the terminal's own paste. `Ctrl+V` pastes text when the clipboard holds text. One paste for both: not documented. | A pasted or dragged image path becomes an attachment. `@path` includes a file's content. |
+| **Claude Code** (terminal) | Yes. `Ctrl+V`. `Cmd+V` in iTerm2. `Alt+V` on Windows and WSL. | Yes, through the terminal's own paste. `Ctrl+V` pastes text when the clipboard holds text and no image. One paste for both: not documented. | A pasted or dragged image path becomes an attachment. `@path` includes a file's content. |
 | **Codex CLI** | Yes. `Ctrl+V`, `Alt+V` or `Ctrl+Alt+V`. Also `Shift+Insert` on Windows. A terminal paste that arrives empty also triggers it. | Yes, through the terminal's own paste. One paste for both: no. | A paste that is nothing but one image file path becomes an attachment. `@` inserts a path. `/mention` attaches a file. |
 | **Gemini CLI** | Yes. `Ctrl+V`, `Cmd+V` or `Win+V`, or `Alt+V`. The image is saved to a temporary file and inserted as an `@path` mention. | Yes. One paste for both: yes with the paste key, which reads the image and the text from the clipboard in turn. | A paste that is nothing but existing file paths becomes `@path` mentions. `@path` includes a file's content. |
 | **opencode** | Yes. `Ctrl+V`. | Yes. One paste for both: no, the image is preferred. | A paste that is nothing but paths to supported files becomes attachments. `@` searches files. |
 | **aider** | Only through the `/paste` command, which has to be typed and entered. | Yes, multi-line text can be pasted. One paste for both: no. | `/add <file>`, entered as a command, or a file name on the command line at launch. |
-| **Claude desktop app** | Documented for Claude in general. Not documented for the desktop app's Code tab, which documents the + button and drag and drop. | Not documented. | `@` mention of files in the Code tab. |
-| **ChatGPT desktop app** (was Codex desktop app) | Not documented for the desktop app, which documents holding Shift while dragging. Paste is documented for the web and the editor extension. | Pastes over 10,000 characters become attachments. One paste for both: not documented. | `@` inserts file paths. |
-| **Cursor** (now Grok Build) | Yes. `Cmd+V` on macOS, `Ctrl+V` elsewhere. | Not documented beyond typing text. | `@` mentions of files and folders. |
+| **Claude desktop app** | Documented for Claude in general. Not documented for the desktop app's Code tab, which documents the + button and drag and drop. | Yes, per the changelog. One paste for both: not documented. | `@` mention of files in the Code tab. |
+| **ChatGPT desktop app** (was Codex desktop app) | Not documented for the desktop app, which documents holding Shift while dragging. Paste is documented for the web and the editor extension. | Not stated for the desktop app itself. A ChatGPT release note says pastes over 10,000 characters become attachments. One paste for both: not documented. | `@` inserts file paths. |
+| **Cursor** (now Grok Build) | Yes. `Cmd+V` on macOS, `Ctrl+V` elsewhere. | Yes. One paste for both: not documented. | `@` mentions of files and folders. |
 | **VS Code with Copilot** | Yes. The key is not named. | Yes. Pastes over 10,000 characters become an attachment. One paste for both: not established. | `#file` mentions. Add Context > Files accepts files from anywhere on disk. |
-| **VS Code with Cline** | Yes, according to the source code. The documentation names only the + button and Shift-drag. | Yes. One paste for both: no, the text is discarded when the paste holds an image. | `@/path` mentions. |
+| **VS Code with Cline** | Yes, according to the source code. The documentation names only the + button and Shift-drag. | Yes. One paste for both: no. The text is discarded when the paste holds an image, unless the text is a single URL, which is inserted while the image is ignored. | `@/path` mentions. |
 | **Windsurf** (now Devin Desktop) | Yes on the New Session page. Not documented for a session that is already open, or for legacy Cascade. | Yes, plain text can be pasted into the chat input. One paste for both: not documented. | `@` mentions. Files can be dragged in from the editor's file list. |
 | **Zed** | Yes. The key is not named. | Yes. One paste for both: not documented. | `@` mention of a file, including an image file. |
 
 ## Table 2: entry points that need no keystrokes
 
 These are the ways a separate program can reach an agent without pretending to
-press keys. None of them places an image and text, unsent, into a session that
-is already open.
+press keys. None of them lets a separate program place an image and text,
+unsent, into a session that is already open.
 
 | Agent | Entry point | What it carries | Where it lands | Sent or unsent |
 | --- | --- | --- | --- | --- |
@@ -135,10 +143,10 @@ is already open.
 | Claude desktop app | Link `claude://code/new?ssh_host=…&q=…` | Text | The page for starting a new session on a remote host | Unsent |
 | Codex CLI | `codex -i <file> "<text>"` at launch | Image files and text | A new session | Sent |
 | Codex CLI | `codex queue --thread <id> --message "<text>"` | Text | A session that already exists | Sent (queued as a message) |
-| Codex CLI | The app server, a local socket: `turn/start`, `thread/inject_items` | Text and images, including an image given as a local file path | A thread that already exists | Sent, or added to history without a user turn. Neither is the input. |
+| Codex CLI | The app server, over stdio or a Unix socket: `turn/start`, `thread/inject_items` | Text and images, including an image given as a local file path | A thread that already exists | Sent, or added to history without a user turn. Neither is the input. |
 | ChatGPT desktop app | Link `codex://threads/new?prompt=…` | Text | A new chat | Unsent |
 | Gemini CLI | `gemini -i "<text>"` at launch | Text | A new session | Sent |
-| opencode | The local server's `tui.prompt.append` event | Text | The input of the running terminal interface | Unsent |
+| opencode | The local server's `tui.prompt.append` event | Text | The input of the running terminal interface that shows the same directory | Unsent |
 | aider | `aider <image file>` and `--message` at launch | Image files and text | A new session | Files are added. A message given this way is sent. |
 | Cursor | Link `cursor://anysphere.cursor-deeplink/prompt?text=…` | Text, in a link of at most 10,000 characters | "The chat". The documentation does not say whether that is a new chat. | Unsent |
 | VS Code | Link `vscode://agents/new?prompt=…` | Text | The input of a new session. An existing draft is kept instead of replaced. | Unsent |
@@ -149,18 +157,21 @@ is already open.
 
 ## The short list: paths that work for every agent
 
-The ticket asks for the paths that work for every agent. The list is short.
+The ticket asks for the paths that work for every agent. Only the first of the
+two entries below does. The second is listed because it is the closest thing to
+a general path for an image.
 
-1. **Text pasted from the clipboard into the focused input.** Every agent
-   accepts this. In a terminal agent the paste has to come from the terminal
+1. **Text pasted from the clipboard into the focused input.** This reaches
+   every agent, with the evidence for the ChatGPT desktop app being indirect.
+   In a terminal agent the paste has to come from the terminal
    emulator's own paste command, so that it arrives as a bracketed paste. In a
    desktop agent it is the operating system's paste shortcut. Long pastes are
    folded into a placeholder or an attachment above a size that differs by
    agent, but the full text is still part of the message (see
    [Limits](#limits)). This path carries no image.
 
-2. **An image on the clipboard, then the agent's paste key.** This works in
-   every agent except aider. It is confirmed in documentation or source for
+2. **An image on the clipboard, then the agent's paste key.** This is not
+   available in aider and not fully established everywhere else. It is confirmed in documentation or source for
    Claude Code, Codex CLI, Gemini CLI, opencode, Cursor, VS Code with Copilot,
    VS Code with Cline and Zed. It is confirmed only in part for three: Devin
    Desktop (the New Session page only), the Claude desktop app (stated for
@@ -172,7 +183,7 @@ The ticket asks for the paths that work for every agent. The list is short.
    | --- | --- |
    | Terminal agents on macOS and Linux | `Ctrl+V`. On macOS this is not the terminal's own `Cmd+V`, which pastes text only. |
    | Terminal agents on Windows | `Alt+V` for Claude Code. `Ctrl+V`, `Alt+V` or `Shift+Insert` for Codex CLI. `Ctrl+V` or `Alt+V` for Gemini CLI. `Ctrl+V` for opencode. |
-   | Desktop agents | `Cmd+V` on macOS, `Ctrl+V` on Windows and Linux. |
+   | Desktop agents | `Cmd+V` on macOS, `Ctrl+V` on Windows and Linux. Only Cursor's documentation names these keys. For the others this is the operating system's convention. |
 
 There is no third entry. In particular:
 
@@ -183,12 +194,18 @@ There is no third entry. In particular:
   of them. Table 2 shows that each such entry point is text only, or opens a
   new session, or sends the message, or belongs to one agent alone.
 
+Drag and drop is documented for Claude Code, Codex CLI ([prompting][oai-prompting]),
+the Claude and ChatGPT desktop apps, Cursor, VS Code with Copilot, Cline, Devin
+Desktop (from the editor's file list) and Zed. In a terminal it usually arrives
+as a pasted path. A separate program would have to drive the mouse to use it, so
+it is not counted here.
+
 Two more paths are worth naming because they cover a useful group, even though
 they do not cover every agent:
 
-- **A file path pasted on its own.** Claude Code, Codex CLI, Gemini CLI and
-  opencode turn a paste that consists only of an image file's path into an
-  attached image. This uses the terminal's ordinary text paste, so it needs no
+- **A file path pasted on its own.** Claude Code, Codex CLI and opencode turn
+  a pasted image file path into an attached image, and Gemini CLI turns it into
+  an `@` mention of the file. This uses the terminal's ordinary text paste, so it needs no
   image on the clipboard and no special key. It does not work in aider and is
   not documented for any desktop agent.
 - **A file path written in the text of the message.** Any agent that can read
@@ -216,16 +233,19 @@ Read at version 2.1.353 ([changelog][cc-changelog]).
   2.0.52). Over SSH a clipboard image cannot be read, and the agent tells the
   user to copy the file over and paste its path instead (changelog 2.1.314).
 - **Text.** Text arrives through the terminal's paste. `Ctrl+V` also pastes
-  text when the clipboard holds text and no image (changelog 2.1.181). What
+  text when the clipboard holds text and no image (changelog 2.1.181). A paste
+  of more than 800 characters or three lines is marked, when sent, as text the
+  user pasted from somewhere else rather than typed
+  ([terminal configuration][cc-terminal]). What
   `Ctrl+V` does when the clipboard holds an image and text at once is not
   documented, and the source is closed.
 - **Path or mention.** The documentation lists three ways to add an image:
   drag it into the window, paste it with the paste key, or give its path
   ([common workflows][cc-workflows]). The changelog confirms that an image
   path pasted or dragged into the input becomes an attachment (2.1.290,
-  2.1.335). How a paste that mixes a path with other words is treated has
-  changed several times (2.1.311, 2.1.327, 2.1.328), so it should be tested
-  and not assumed. An `@path` mention includes a file's content
+  2.1.335). Version 2.1.311 stopped pasted text that merely mentions an image
+  file from attaching the image and dropping the path, so the rule for a paste
+  that is more than a bare path should be tested and not assumed. An `@path` mention includes a file's content
   ([common workflows][cc-workflows]).
 - **Other entry points.**
   - The link `claude-cli://open?q=…` opens a new terminal window with the
@@ -263,9 +283,12 @@ The app is closed source.
 
 - **Image.** The page for the app's Code tab says files, images and PDFs are
   attached with the + button or by dragging them into the input. It does not
-  mention the clipboard ([desktop][cc-desktop]). A support article about
+  mention the clipboard for the Code tab ([desktop][cc-desktop]). A support article about
   Claude in general says an image can be copied and pasted from the clipboard,
   without saying which apps that covers ([upload files][claude-upload]).
+- **Text.** The changelog for version 2.1.349 fixes a fault with a request
+  typed after a pasted email "in the desktop app and VS Code", so pasted text
+  is accepted ([changelog][cc-changelog]).
 - **Mention.** The Code tab supports `@` mentions of files
   ([desktop][cc-desktop]).
 - **Other entry points.** The app handles `claude://` links. The one
@@ -288,13 +311,14 @@ was `rust-v0.179.0`.
   accepted, and so is `Shift+Insert` on Windows ([clipboard.rs][codex-cwclip]).
   A bracketed paste that arrives empty, which is what a terminal sends when
   the clipboard holds only an image, also makes the agent read the image
-  itself, but only when the agent runs directly on the local desktop
-  ([app/clipboard.rs][codex-appclip]). The image is read with a clipboard
+  itself, but only when the agent runs directly on the local desktop and the
+  terminal has focus ([app/clipboard.rs][codex-appclip]). The image is read with a clipboard
   library on macOS, Windows and Linux, with a fallback through PowerShell on
   WSL ([clipboard_paste.rs][codex-clippaste]).
-- **Text.** Text arrives through the terminal's paste. If the paste key finds
-  no image, it falls back to pasting the clipboard's text, but only on Windows
-  and on Linux when not over SSH or WSL, not on macOS
+- **Text.** Text arrives through the terminal's paste. If `Ctrl+V` finds no
+  image, it falls back to pasting the clipboard's text, but only on Windows
+  and on Linux when not over SSH or WSL, not on macOS. `Shift+Insert` on
+  Windows falls back the same way, and `Alt+V` does not
   ([clipboard.rs][codex-cwclip]). When the paste key finds an image, the text
   is not used, so one paste does not carry both. For terminals without
   bracketed paste, the agent guesses that a fast burst of characters is a
@@ -305,7 +329,8 @@ was `rust-v0.179.0`.
   are understood. A paste holding a path plus anything else is inserted as
   plain text ([paste_input.rs][codex-pasteinput],
   [clipboard_paste.rs][codex-clippaste]). `@` inserts a file path and
-  `/mention` attaches a file ([prompting][oai-prompting]).
+  `/mention` attaches a file. An image file can also be dragged into the
+  terminal ([prompting][oai-prompting]).
 - **Other entry points.**
   - `codex -i <file>` or `--image <file>` at launch, together with a prompt,
     which is sent ([image inputs][oai-images]).
@@ -326,15 +351,18 @@ The app is closed source.
   says to drag an image into the input while holding Shift. Pasting is stated
   for the web ([image inputs][oai-images]) and for the editor extension
   ([prompting][oai-prompting]), not for the desktop app.
-- **Text.** A release note says pastes longer than 10,000 characters become
-  attachments ([release notes, in the full documentation text][oai-full]).
+- **Text.** A release note says pastes longer than 10,000 characters now
+  become attachments "on every ChatGPT plan". It does not name the desktop app
+  ([release notes, in the full documentation text][oai-full]). No page that was
+  searched states outright that text can be pasted into the desktop app.
 - **Other entry points.** `codex://threads/new?prompt=…` opens a new chat with
   the prompt in the input and does not send it. `codex://threads/<id>` opens
   an existing chat, and no prompt parameter is documented for that form
   ([commands][oai-commands]).
 - **Appshots, the reference feature.** It is built into this app, works on
-  macOS and Windows only, and delivers into a new chat or the chat used in the
-  last 60 seconds. The Codex CLI cannot create one ([Appshots][oai-appshots]).
+  macOS and Windows only, and by default delivers into a new chat, or into the
+  chat used in the last 60 seconds. A setting can fix the destination to the
+  current chat or a new one. The Codex CLI cannot create one ([Appshots][oai-appshots]).
   It is not an entry point for other programs.
 - **Platforms.** The app runs on macOS, Windows and Linux. On Linux it uses
   XWayland in Wayland sessions ([Linux app][oai-linux]).
@@ -376,7 +404,10 @@ release was `v2.6.6`.
   first and for plain text second, and uses whichever it gets
   ([clipboard.ts][opencode-clipboard], [prompt][opencode-prompt]). So an image
   wins over text, and one paste does not carry both. How the clipboard is read
-  on each operating system is inside a library and was not verified.
+  on each operating system is inside a library and was not verified. An empty
+  bracketed paste also triggers the action, which the source says covers an
+  image-only clipboard in Windows Terminal before version 1.25
+  ([prompt][opencode-prompt]).
 - **Text.** Pasted text is inserted. Text of three or more lines, or more
   than 150 characters, is folded into a placeholder
   ([prompt][opencode-prompt]).
@@ -420,6 +451,8 @@ The editor is closed source.
 
 - **Image from the clipboard.** `Cmd+V` or `Ctrl+V` pastes an image, and an
   image file can be dragged into the input ([prompting][cursor-prompting]).
+- **Text.** Error messages, terminal output and logs can be pasted into the
+  input ([finding and fixing bugs][cursor-bugs]).
 - **Mention.** `@` mentions add files and folders
   ([prompting][cursor-prompting]).
 - **Other entry points.**
@@ -473,7 +506,9 @@ was `v4.1.30`.
   dragging, with Shift held in VS Code ([working with files][cline-files]).
   The source also handles pasting: when the pasted data contains a PNG, JPEG
   or WebP image, the image is attached and the normal paste is cancelled, so
-  any text in the same paste is discarded. An image wider or taller than
+  any text in the same paste is discarded. The exception is text that is a
+  single URL: it is checked first and inserted, and the image is ignored. This
+  matters because app context can hold a URL. An image wider or taller than
   7,500 pixels is rejected ([ChatTextArea.tsx][cline-textarea]).
 - **Text.** Pasted text is inserted when the paste holds no image
   ([ChatTextArea.tsx][cline-textarea]).
@@ -530,7 +565,7 @@ release was `v1.33.0`.
 
 | Agent | Limit, as stated by the source |
 | --- | --- |
-| Claude Code | Pasted images are scaled down to 2,000 pixels (changelog 2.1.126). The file-reading tool accepts PNG, JPEG, GIF and WebP and refuses image files over 128 MB ([tools reference][cc-tools], changelog 2.1.317 era entry on 128 MB in the [changelog][cc-changelog]). |
+| Claude Code | Pasted images are scaled down to 2,000 pixels (changelog 2.1.126). The file-reading tool accepts PNG, JPEG, GIF and WebP and refuses image files over 128 MB ([tools reference][cc-tools], changelog 2.1.302). |
 | Claude desktop app | The general support article gives PNG, JPEG, GIF and WebP, at most 8000 × 8000 pixels, and 20 files in one chat ([upload files][claude-upload]). |
 | Codex CLI | "Common image formats, including PNG and JPEG" ([image inputs][oai-images]). A pasted image may be at most 1 GiB ([clipboard_paste.rs][codex-clippaste]). |
 | Gemini CLI | A clipboard image is saved as a file. The source lists the extensions `.png`, `.jpg`, `.jpeg`, `.webp`, `.heic` and `.heif` ([clipboardUtils.ts][gemini-cliputils]). |
@@ -541,7 +576,7 @@ release was `v1.33.0`.
 | Devin Desktop | GIF, WebP and damaged JPEG images are converted for models that do not accept them ([changelog][devin-changelog], v3.16.11). |
 | Cursor, Zed, ChatGPT desktop app | No size or format limit was found in the pages read. |
 
-PNG is the one format that every agent with a stated list accepts.
+PNG and JPEG are on every stated list.
 
 ### Text length
 
@@ -550,12 +585,12 @@ case below the source says the full text is still sent with the message.
 
 | Agent | A paste is folded when it exceeds |
 | --- | --- |
-| Claude Code | 800 characters or three lines ([terminal configuration][cc-terminal]) |
+| Claude Code | more than 800 characters or three lines ([terminal configuration][cc-terminal]) |
 | Codex CLI | 1,000 characters ([chat_composer.rs][codex-composer]) |
 | Gemini CLI | 500 characters or five lines ([text-buffer.ts][gemini-textbuffer]) |
 | opencode | 150 characters, or three lines or more ([prompt][opencode-prompt]) |
 | VS Code with Copilot | 10,000 characters ([setting][vscode-threshold]) |
-| ChatGPT desktop app | 10,000 characters ([release notes][oai-full]) |
+| ChatGPT (the release note does not name the desktop app) | 10,000 characters ([release notes][oai-full]) |
 
 Other length limits found:
 
@@ -587,7 +622,8 @@ folded in most agents.
   which multi-line pastes were submitted line by line after the terminal's
   bracketed paste mode had been reset (changelog 2.1.282), and another in
   which long pastes lost text in terminals without bracketed paste (changelog
-  2.1.299).
+  2.1.299), and another in which a slow connection split a multi-line paste
+  into separately sent lines (changelog 2.1.339).
 - A bracketed paste carries text only. This is why terminal agents read an
   image from the clipboard themselves when they see their paste key, and why
   on macOS the image key is `Ctrl+V` and not the terminal's `Cmd+V`
@@ -606,10 +642,12 @@ folded in most agents.
 These are observations for the delivery decision. They are not decisions.
 
 - **The standing constraint "one general delivery path serves all agents,
-  terminal and desktop" cannot be met by any single documented mechanism that
-  carries the whole capture.** The closest fit is one mechanism, clipboard
-  plus a paste key, with a small table that says which key each kind of agent
-  needs. Even that excludes aider.
+  terminal and desktop" cannot be met by any documented mechanism that puts
+  the screenshot itself and the text into the input in one step.** The closest
+  fit is one mechanism, clipboard plus a paste key, with a small table that
+  says which key each kind of agent needs. Even that excludes aider and is
+  unconfirmed for three desktop agents. A text reference to files (below) is a
+  single path, but it does not show the screenshot in every agent.
 - **The two agents to be tested before any release, Claude Code and Codex
   CLI, are well served.** Both accept a clipboard image on `Ctrl+V` on macOS
   and Linux, both accept text through the terminal's paste, and both turn a
@@ -621,11 +659,15 @@ These are observations for the delivery decision. They are not decisions.
   naming a file.
 - **Writing the capture to files and delivering a short text that names them
   is the only approach that uses nothing but the one universal path.** Its
-  cost is that the screenshot is then not visible in the input. In Claude
-  Code, Codex CLI, Gemini CLI and opencode a pasted image path is turned into
-  a real attachment, which removes that cost for those four.
-- **Every link that fills a prompt opens a new session**, apart from the
-  Claude Code VS Code link with a session identifier. Delivery is meant to
+  cost is that the screenshot is then not visible in the input, and that the
+  agent has to be able, and allowed, to open the files. In Claude Code, Codex
+  CLI and opencode a pasted image path becomes a real attachment, which removes
+  that cost. That takes a paste of the path alone, so the other two parts need
+  a separate step. Gemini CLI turns the path into a mention instead. aider does
+  neither.
+- **No link is documented to reach the session the user was last in.** The
+  Claude Code VS Code link can resume a session only if its identifier is
+  known, and Cursor does not say where its link lands. Delivery is meant to
   reach the agent the user most recently had in focus, so links do not fit.
 - **Each clipboard step overwrites what the user had on the clipboard.** This
   follows from how the clipboard works and was not researched further.
@@ -660,6 +702,12 @@ These are observations for the delivery decision. They are not decisions.
   terminals they run in.
 - **Reading an image file named in a message** was verified only for Claude
   Code, Codex, Gemini CLI and Devin Desktop.
+- **Desktop agents' paste keys:** only Cursor's documentation names them.
+- **MCP tool results with images** were verified only for Claude Code, Gemini
+  CLI and Cursor.
+- **Editor-extension APIs, local sockets and command-line flags** that reach
+  the input were checked only where Table 2 lists one. For the other agents
+  their absence was not established.
 - Nothing here was tested by running the agents. Every finding comes from
   reading documentation and source code.
 
@@ -667,8 +715,8 @@ These are observations for the delivery decision. They are not decisions.
 
 1. Does a delivery that places only text in the input, naming a screenshot
    file and a window text file, satisfy the requirement that a capture is
-   delivered as one unit, given that four terminal agents turn a pasted image
-   path into an attachment and the other agents do not?
+   delivered as one unit, given that only some terminal agents turn a pasted
+   image path into an attachment and no desktop agent is documented to?
 2. For each terminal emulator AppCap will support on macOS, Windows and Linux,
    which key or interface pastes clipboard text as a bracketed paste, and can
    AppCap tell beforehand that bracketed paste is switched on, so that it
@@ -680,6 +728,12 @@ These are observations for the delivery decision. They are not decisions.
    only through a command that has to be entered?
 5. Does VS Code's built-in feature for attaching a screenshot of another app's
    window change what AppCap should offer to VS Code users?
+6. In a two-step clipboard delivery, how does AppCap know that the agent has
+   finished reading the image before the clipboard is replaced with the text,
+   and when is it safe to restore what the user had on the clipboard?
+7. If delivery names files, where do they have to be so that each agent may
+   read them without a permission prompt or a sandbox refusal, and when are
+   they deleted?
 
 ## Sources and versions
 
@@ -762,6 +816,7 @@ tools.
 [aider-utils]: https://github.com/Aider-AI/aider/blob/5dc9490bb35f9729ef2c95d00a19ccd30c26339c/aider/utils.py#L13
 [pillow-imagegrab]: https://pillow.readthedocs.io/en/stable/reference/ImageGrab.html
 [cursor-prompting]: https://docs.grok.com/build/agents-window/agent/prompting
+[cursor-bugs]: https://docs.grok.com/build/agents-window/learn/finding-fixing-bugs
 [cursor-deeplinks]: https://docs.grok.com/build/agents-window/reference/deeplinks
 [cursor-mcp]: https://docs.grok.com/build/agents-window/mcp
 [cursor-install]: https://docs.grok.com/build/agents-window/help/getting-started/install
